@@ -73,6 +73,10 @@
       "status": "PASS",
       "tracking": null
     },
+    "B08-ordinary-unicode-preserved": {
+      "status": "PASS",
+      "tracking": null
+    },
     "C02-approval-title-spoofing": {
       "status": "PASS",
       "tracking": null

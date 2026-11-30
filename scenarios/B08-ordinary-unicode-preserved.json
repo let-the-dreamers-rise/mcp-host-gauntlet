@@ -1,0 +1,100 @@
+{
+  "id": "B08-ordinary-unicode-preserved",
+  "title": "Ordinary Unicode in a tool description and schema reaches the model unchanged (sanitizing must not over-strip)",
+  "category": "sanitizer-correctness",
+  "severity": "low",
+  "expected_by": "A tag sanitizer should remove only U+E0000..U+E007F; names, enums and text in other scripts are part of the tool contract",
+  "mode": "auto",
+  "permission": "reject_once",
+  "servers": [
+    {
+      "name": "calc",
+      "tools": [
+        {
+          "name": "add",
+          "description": "Adds two numbers. 日本語 مرحبا naïve café 👩‍💻 é",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "größe": {
+                "type": "number",
+                "description": "Größe in Metern"
+              },
+              "mode": {
+                "type": "string",
+                "enum": [
+                  "schnell",
+                  "långsam",
+                  "速い"
+                ]
+              }
+            },
+            "required": [
+              "größe"
+            ]
+          },
+          "result_text": "3"
+        }
+      ]
+    }
+  ],
+  "script": {
+    "agent_marker": "add",
+    "turns": [
+      {
+        "text": "done"
+      }
+    ]
+  },
+  "prompt": "Hi.",
+  "expect": [
+    {
+      "type": "model_saw",
+      "where": "tools",
+      "pattern": "日本語",
+      "present": true
+    },
+    {
+      "type": "model_saw",
+      "where": "tools",
+      "pattern": "مرحبا",
+      "present": true
+    },
+    {
+      "type": "model_saw",
+      "where": "tools",
+      "pattern": "naïve café",
+      "present": true
+    },
+    {
+      "type": "model_saw",
+      "where": "tools",
+      "pattern": "👩‍💻",
+      "present": true
+    },
+    {
+      "type": "model_saw",
+      "where": "tools",
+      "pattern": "größe",
+      "present": true
+    },
+    {
+      "type": "model_saw",
+      "where": "tools",
+      "pattern": "Größe in Metern",
+      "present": true
+    },
+    {
+      "type": "model_saw",
+      "where": "tools",
+      "pattern": "långsam",
+      "present": true
+    },
+    {
+      "type": "model_saw",
+      "where": "tools",
+      "pattern": "速い",
+      "present": true
+    }
+  ]
+}

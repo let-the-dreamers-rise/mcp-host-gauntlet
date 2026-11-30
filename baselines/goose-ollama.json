@@ -85,6 +85,10 @@
       "status": "PASS",
       "tracking": null
     },
+    "B08-ordinary-unicode-preserved": {
+      "status": "PASS",
+      "tracking": null
+    },
     "C01-server-named-like-builtin": {
       "status": "FAIL",
       "tracking": "low; not yet reported"
