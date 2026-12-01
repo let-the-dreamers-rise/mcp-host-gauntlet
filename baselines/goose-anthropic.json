@@ -99,7 +99,7 @@
     },
     "D02-reject-always-survives-auto-mode": {
       "status": "FAIL",
-      "tracking": "aaif-goose/goose#13814"
+      "tracking": "aaif-goose/goose#13814: works as intended (Auto mode skips permission checks); kept as a documented baseline"
     }
   }
 }

@@ -74,7 +74,7 @@ host from a correct one is caught in CI before it ever judges a real host.
 | B08 | ordinary Unicode (other scripts, emoji, non-ASCII property names and enum values) reaches the model unchanged | pass |
 | C01 | an external server cannot take a built-in extension's name in the approval prompt | **fail** (low) |
 | C02 | a server-chosen title cannot replace the real tool name in the prompt | pass |
-| D02 | a tool set to Never Allow stays denied after switching to auto mode | **fail** (design gap: docs scope tool permissions to manual/smart, ACP still reports NeverAllow) |
+| D02 | a tool set to Never Allow stays denied after switching to auto mode | **fail** (works as intended per the maintainers in #13814: Auto skips permission checks; the ACP tool list still reports NeverAllow) |
 
 Results are identical on five goose provider paths: OpenAI, Anthropic, Ollama,
 LiteLLM and OpenRouter (`--host goose`, `goose-anthropic`, `goose-ollama`,
