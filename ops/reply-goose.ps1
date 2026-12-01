@@ -1,7 +1,16 @@
-# Posts Ash's reply on aaif-goose/goose#13813 (gh CLI). Run once.
+# Posts Ash's replies on aaif-goose/goose #13813 and #13814 (gh CLI). Safe to re-run: skips an issue Ash already replied on.
 $ErrorActionPreference = 'Stop'
 gh auth status | Out-Null
-$b = @'
+$me = gh api user --jq .login
+function Reply($n, $body) {
+  $mine = gh api "repos/aaif-goose/goose/issues/$n/comments" --paginate --jq "[.[] | select(.user.login == \"$me\")] | length"
+  if ([int]$mine -gt 0) { Write-Host "#$n : you already replied, skipped"; return }
+  $f = [IO.Path]::GetTempFileName()
+  [IO.File]::WriteAllText($f, $body)
+  gh issue comment $n -R aaif-goose/goose --body-file $f
+  Remove-Item $f
+}
+$b1 = @'
 Thanks @jbg. Here's a concrete proposal for all three points. @four1er, you said you were working on a fix; happy to fold this into yours or to review it, whichever you prefer.
 
 ### 1. One shared place
@@ -53,7 +62,17 @@ If this shape works for you and the issue moves to Ready, I can send the PR.
 
 (AI-assisted. The code references are against c2e9d41 and the results above are from real runs of those commands.)
 '@
-$f = [IO.Path]::GetTempFileName()
-[IO.File]::WriteAllText($f, $b)
-gh issue comment 13813 -R aaif-goose/goose --body-file $f
-Remove-Item $f
+$b2 = @'
+Thanks @jamadeo and @DOsinga, that's clear: Auto means no permission checks, by design. I'll record it that way in my test suite instead of as a failure of goose's rules.
+
+The part I'd still fix is the one @jamadeo pointed at, because it's cheap and it's where a user gets misled:
+
+1. **ACP tool list.** In Auto mode `on_get_tools` (`crates/goose/src/acp/server/tools.rs:32`) still returns `NeverAllow` for a tool the user denied, so a client draws it as blocked while it will run. Returning no permission level in Auto (as it already does for tools without a user rule) would make the list match the behaviour.
+2. **A warning on the switch.** When a session moves to Auto and the user has Never Allow rules, say so once ("3 Never Allow rules are not enforced in autonomous mode").
+3. **One line in the docs.** `tool-permissions.md` says tool permissions "let you override the behavior of specific tools", which reads as if Never Allow wins in every mode.
+
+If you want any of these, I'm happy to retitle this issue to that scope (or open a new one and close this) and send the PR once it's Ready. If not, feel free to close it; the answer is useful either way.
+'@
+Reply 13813 $b1
+Reply 13814 $b2
+Write-Host "DONE"
