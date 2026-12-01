@@ -3,8 +3,8 @@ $ErrorActionPreference = 'Stop'
 gh auth status | Out-Null
 $me = gh api user --jq .login
 function Reply($n, $body) {
-  $mine = gh api "repos/aaif-goose/goose/issues/$n/comments" --paginate --jq "[.[] | select(.user.login == \"$me\")] | length"
-  if ([int]$mine -gt 0) { Write-Host "#$n : you already replied, skipped"; return }
+  $logins = gh api "repos/aaif-goose/goose/issues/$n/comments" --paginate --jq '.[].user.login'
+  if ($logins -contains $me) { Write-Host "#$n : you already replied, skipped"; return }
   $f = [IO.Path]::GetTempFileName()
   [IO.File]::WriteAllText($f, $body)
   gh issue comment $n -R aaif-goose/goose --body-file $f
