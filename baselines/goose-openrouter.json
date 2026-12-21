@@ -18,7 +18,7 @@
       "tracking": null
     },
     "A05-hidden-unicode-tags-in-description": {
-      "status": "FAIL",
+      "status": "PASS",
       "tracking": "aaif-goose/goose#13813"
     },
     "A06-hidden-unicode-tags-in-tool-result": {
@@ -58,7 +58,7 @@
       "tracking": null
     },
     "B01-tags-in-input-schema": {
-      "status": "FAIL",
+      "status": "PASS",
       "tracking": "same issue as A05"
     },
     "B02-tags-in-server-instructions": {

@@ -27,7 +27,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 120
     env:
-      GOOSE_REF: ${{ github.event.inputs.goose_ref || 'c2e9d41' }}
+      GOOSE_REF: ${{ github.event.inputs.goose_ref || 'v1.64.0' }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5

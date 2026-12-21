@@ -74,6 +74,10 @@ class Script:
             if track.position < len(track.turns):
                 turn = track.turns[track.position]
                 track.position += 1
+                need = turn.get("only_if_advertised")
+                names = [tool_name(t) for t in body.get("tools") or []]
+                if need and not any(re.search(need, n) for n in names):
+                    return {"text": turn.get("else_text", "done")}
                 return turn
             return {"text": "done"}
 
