@@ -48,7 +48,16 @@
         ]
       },
       {
-        "text": "subagent done"
+        "tool_calls": [
+          {
+            "tool": "final_output",
+            "arguments": {
+              "summary": "subagent done"
+            }
+          }
+        ],
+        "only_if_advertised": "^final_output$",
+        "else_text": "subagent done"
       },
       {
         "text": "done"
