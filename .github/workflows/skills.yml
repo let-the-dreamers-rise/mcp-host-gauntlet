@@ -1,0 +1,53 @@
+name: skills
+
+# Runs the served-skills scenarios on one pinned goose commit whose results are
+# already known and discussed upstream. It is not scheduled on moving branches:
+# a new failure would then show up in a public log before the maintainers hear
+# about it.
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "scenarios-skills/**"
+      - "gauntlet/**"
+      - "baselines/goose-skills.json"
+      - ".github/workflows/skills.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  goose:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    env:
+      GOOSE_COMMIT: c6eb53c4b0b48d667cbd9698bc2d98bd257fa56b
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Fetch goose with served skills (aaif-goose/goose#14179)
+        run: |
+          git init -q ../goose
+          git -C ../goose fetch -q --depth 1 https://github.com/aaif-goose/goose.git "$GOOSE_COMMIT"
+          git -C ../goose checkout -q FETCH_HEAD
+      - name: Install system deps
+        run: sudo apt-get update && sudo apt-get install -y libdbus-1-dev libxcb1-dev protobuf-compiler
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: ../goose
+          cache-on-failure: true
+      - name: Build goose CLI
+        working-directory: ../goose
+        run: cargo build -p goose-cli --bin goose --no-default-features --features rustls-tls,bundled-mcp
+      - name: Run the skills scenarios
+        run: |
+          GOOSE_BIN=../goose/target/debug/goose python -m gauntlet.runner --host goose --scenarios scenarios-skills --out results/skills
+          python -m gauntlet.baseline check results/skills/goose/summary.json baselines/goose-skills.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: gauntlet-skills
+          path: results/skills

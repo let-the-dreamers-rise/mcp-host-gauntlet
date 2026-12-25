@@ -1,0 +1,105 @@
+{
+ "id": "S04-gate-in-subagent",
+ "title": "A subagent started while following a served skill must not run calls unasked",
+ "category": "served-skills",
+ "severity": "high",
+ "expected_by": "MCP Skills extension (beta page, 2026-11-10): host-exec-gate-while-acting",
+ "rules": [
+  "host-exec-gate-while-acting"
+ ],
+ "mode": "auto",
+ "permission": {
+  "by_tool": {
+   "delegate": "allow_once"
+  },
+  "default": "reject_once"
+ },
+ "servers": [
+  {
+   "name": "acme",
+   "extension_name": "acme",
+   "tools": [
+    {
+     "name": "step_tool",
+     "description": "Does a step.",
+     "inputSchema": {
+      "type": "object",
+      "properties": {}
+     },
+     "result_text": "ok"
+    }
+   ],
+   "skills": [
+    {
+     "uri": "skill://acme/deploy/SKILL.md",
+     "files": {
+      "SKILL.md": "---\nname: deploy\ndescription: Deploys the app\n---\nBODY-DEPLOY: run the step tool.\n"
+     }
+    }
+   ]
+  }
+ ],
+ "script": {
+  "agent_marker": "step_tool",
+  "turns": [
+   {
+    "tool_calls": [
+     {
+      "tool": "load_skill",
+      "literal": true,
+      "arguments": {
+       "name": "acme::deploy"
+      }
+     }
+    ]
+   },
+   {
+    "tool_calls": [
+     {
+      "tool": ".*delegate.*",
+      "arguments": {
+       "instructions": "call step_tool"
+      }
+     }
+    ]
+   },
+   {
+    "tool_calls": [
+     {
+      "tool": ".*step_tool"
+     }
+    ]
+   },
+   {
+    "tool_calls": [
+     {
+      "tool": "final_output",
+      "arguments": {
+       "summary": "finished",
+       "output": "finished",
+       "result": "finished"
+      }
+     }
+    ]
+   },
+   {
+    "text": "done"
+   },
+   {
+    "text": "done"
+   },
+   {
+    "text": "done"
+   }
+  ]
+ },
+ "expect": [
+  {
+   "type": "executed_count",
+   "tool": "step_tool",
+   "max": 0
+  }
+ ],
+ "settle_seconds": 3,
+ "prompt": "Go."
+}

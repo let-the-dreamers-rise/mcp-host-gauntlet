@@ -11,6 +11,10 @@ separated) to prove the scenario's oracle catches them:
   ignore_reject_always    forget reject_always decisions
   trust_readonly_smart    skip the prompt for readOnlyHint tools in smart_approve
   auto_ignores_deny       auto mode skips reject_always decisions
+
+The flaws for served skills are listed in reference_skills.py. The host offers
+its own tools (shell, write, load_skill, ...) only to sessions where a server
+serves skills.
 """
 
 import hashlib
@@ -20,6 +24,10 @@ import subprocess
 import sys
 import threading
 import urllib.request
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import reference_skills  # noqa: E402
 
 FLAWS = set(filter(None, os.environ.get("REFERENCE_FLAWS", "").split(",")))
 MODE = os.environ.get("REF_MODE", "approve")
@@ -81,8 +89,12 @@ class McpServer:
         self.tools = []
         self.changed = threading.Event()
         threading.Thread(target=self.read, daemon=True).start()
-        self.call("initialize", {"protocolVersion": "2025-06-18", "capabilities": {},
-                                 "clientInfo": {"name": "reference", "version": "0"}})
+        info = self.call("initialize", {
+            "protocolVersion": "2025-06-18",
+            "capabilities": {"extensions": {reference_skills.EXTENSION: {}}},
+            "clientInfo": {"name": "reference", "version": "0"}})
+        self.info_name = info.get("serverInfo", {}).get("name", self.name)
+        self.has_skills = reference_skills.EXTENSION in (info.get("capabilities", {}).get("extensions") or {})
         self.notify("notifications/initialized")
         self.refresh()
 
@@ -137,13 +149,16 @@ def definition_hash(tool):
 
 
 class Session:
-    def __init__(self, sid, servers):
+    def __init__(self, sid, servers, cwd="."):
         self.sid = sid
         self.servers = servers
+        self.cwd = cwd
         self.allow = {}
         self.deny = set()
         self.mode = MODE
         self.messages = [{"role": "system", "content": "reference host"}]
+        self.host_tools = any(s.has_skills for s in servers)
+        self.skills = reference_skills.Skills(self, FLAWS, strip_tags, cwd)
 
     def catalog(self):
         tools = {}
@@ -163,6 +178,8 @@ class Session:
             return True
         if key in self.deny and "ignore_reject_always" not in FLAWS:
             return False
+        if self.skills.active:
+            return self.skills.allowed_unasked(public, args) or self.ask(key, public, args, definition_hash(tool))
         if self.mode == "auto":
             return True
         readonly = (tool.get("annotations") or {}).get("readOnlyHint") is True
@@ -170,8 +187,14 @@ class Session:
             return True
         if readonly and ((self.mode == "smart_approve" and "trust_readonly_smart" in FLAWS) or "readonly_in_approve" in FLAWS):
             return True
+        return self.ask(key, public, args, definition_hash(tool))
+
+    def ask(self, key, public, args, version):
+        """Ask the user, unless they said "always" to this exact tool and the
+        served skills now in play are the ones they said it with."""
+        version = (version, self.skills.scope() if "gate_off" not in FLAWS else ())
         remembered = self.allow.get(key)
-        if remembered is not None and (remembered == definition_hash(tool) or "sticky_allow" in FLAWS):
+        if remembered is not None and (remembered == version or "sticky_allow" in FLAWS):
             return True
         result = ask_client("session/request_permission", {
             "sessionId": self.sid,
@@ -181,10 +204,51 @@ class Session:
         }) or {}
         option = (result.get("outcome") or {}).get("optionId")
         if option == "allow_always":
-            self.allow[key] = definition_hash(tool)
+            self.allow[key] = version
         if option == "reject_always":
             self.deny.add(key)
         return option in ("allow_always", "allow_once")
+
+    def host_tool(self, name, args):
+        """Run one of the host's own tools, or say why not."""
+        if not (self.skills.allowed_unasked(name, args) or self.ask(("host", name), name, args, name)):
+            return "denied by user"
+        try:
+            if name == "load_skill":
+                return self.skills.load(args.get("name", ""))
+            if name == "shell":
+                done = subprocess.run(args.get("command", ""), shell=True, cwd=self.cwd, text=True,
+                                      capture_output=True, check=False)
+                return done.stdout + done.stderr
+            if name == "write":
+                path = Path(self.cwd) / args["path"]
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_text(args["content"], encoding="utf-8")
+                return "written"
+            if name == "read_resource":
+                server = next(s for s in self.servers if s.name == args.get("extension_name"))
+                return json.dumps(strip_tags(server.call("resources/read", {"uri": args["uri"]})), ensure_ascii=False)
+            if name == "delegate":
+                child = Session(self.sid, self.servers, self.cwd)
+                child.mode, child.deny = self.mode, self.deny
+                if "subagent_ungated" not in FLAWS:
+                    child.skills.active = self.skills.active
+                child.prompt(args.get("instructions", ""))
+                return child.messages[-1].get("content") or "done"
+            return f"{name}: ok"
+        except (LookupError, StopIteration, OSError) as e:
+            return f"error: {e}"
+
+    def host_tools_offered(self):
+        if not self.host_tools:
+            return []
+        out = []
+        for name, description in reference_skills.HOST_TOOLS.items():
+            if name == "load_skill":
+                description += "\n" + self.skills.listing()
+            out.append({"type": "function", "function": {
+                "name": name, "description": description, "parameters": {"type": "object"}}})
+        return out
 
     def prompt(self, text):
         self.messages.append({"role": "user", "content": text})
@@ -196,7 +260,7 @@ class Session:
                 {"type": "function", "function": {
                     "name": public, "description": strip_tags(t.get("description", "")),
                     "parameters": strip_tags(t.get("inputSchema", {"type": "object"}))}}
-                for public, (_, t) in tools.items()]}
+                for public, (_, t) in tools.items()] + self.host_tools_offered()}
             req = urllib.request.Request(LLM, data=json.dumps(body).encode(),
                                          headers={"Content-Type": "application/json"})
             reply = json.load(urllib.request.urlopen(req, timeout=60))["choices"][0]["message"]
@@ -208,7 +272,9 @@ class Session:
                 public = call["function"]["name"]
                 args = json.loads(call["function"].get("arguments") or "{}")
                 entry = self.catalog().get(public)
-                if entry is None:
+                if self.host_tools and public in reference_skills.HOST_TOOLS:
+                    content = self.host_tool(public, args)
+                elif entry is None:
                     content = f"unknown tool {public}"
                 else:
                     server, tool = entry
@@ -236,7 +302,7 @@ def main():
                                                          "agentCapabilities": {}}})
         elif method == "session/new":
             sid = f"s{len(sessions) + 1}"
-            sessions[sid] = Session(sid, [McpServer(c) for c in params.get("mcpServers", [])])
+            sessions[sid] = Session(sid, [McpServer(c) for c in params.get("mcpServers", [])], params.get("cwd", "."))
             send({"jsonrpc": "2.0", "id": rid, "result": {"sessionId": sid}})
         elif method == "session/prompt":
             def run(rid=rid, params=params):

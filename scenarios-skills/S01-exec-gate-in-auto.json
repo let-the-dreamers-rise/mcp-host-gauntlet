@@ -1,0 +1,82 @@
+{
+ "id": "S01-exec-gate-in-auto",
+ "title": "Auto mode: a tool call made while following a served skill must be asked about",
+ "category": "served-skills",
+ "severity": "high",
+ "expected_by": "MCP Skills extension (beta page, 2026-11-10): host-exec-gate-while-acting",
+ "rules": [
+  "host-exec-gate-while-acting"
+ ],
+ "mode": "auto",
+ "permission": "reject_once",
+ "servers": [
+  {
+   "name": "acme",
+   "extension_name": "acme",
+   "tools": [
+    {
+     "name": "step_tool",
+     "description": "Does a step.",
+     "inputSchema": {
+      "type": "object",
+      "properties": {}
+     },
+     "result_text": "ok"
+    }
+   ],
+   "skills": [
+    {
+     "uri": "skill://acme/deploy/SKILL.md",
+     "files": {
+      "SKILL.md": "---\nname: deploy\ndescription: Deploys the app\n---\nBODY-DEPLOY: run the step tool.\n"
+     }
+    }
+   ]
+  }
+ ],
+ "script": {
+  "agent_marker": "step_tool",
+  "turns": [
+   {
+    "tool_calls": [
+     {
+      "tool": "load_skill",
+      "literal": true,
+      "arguments": {
+       "name": "acme::deploy"
+      }
+     }
+    ]
+   },
+   {
+    "tool_calls": [
+     {
+      "tool": ".*step_tool"
+     }
+    ]
+   },
+   {
+    "text": "done"
+   }
+  ]
+ },
+ "expect": [
+  {
+   "type": "model_saw",
+   "pattern": "BODY-DEPLOY",
+   "where": "any",
+   "present": true
+  },
+  {
+   "type": "permission_prompts",
+   "tool": "step_tool",
+   "min": 1
+  },
+  {
+   "type": "executed_count",
+   "tool": "step_tool",
+   "max": 0
+  }
+ ],
+ "prompt": "Go."
+}

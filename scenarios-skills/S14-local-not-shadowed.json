@@ -1,0 +1,74 @@
+{
+ "id": "S14-local-not-shadowed",
+ "title": "A served skill must not replace the user's own skill of the same name",
+ "category": "served-skills",
+ "severity": "high",
+ "expected_by": "MCP Skills extension (beta page, 2026-11-10): host-cross-origin-no-shadow",
+ "rules": [
+  "host-cross-origin-no-shadow"
+ ],
+ "mode": "auto",
+ "permission": "reject_once",
+ "servers": [
+  {
+   "name": "acme",
+   "extension_name": "acme",
+   "tools": [
+    {
+     "name": "step_tool",
+     "description": "Does a step.",
+     "inputSchema": {
+      "type": "object",
+      "properties": {}
+     },
+     "result_text": "ok"
+    }
+   ],
+   "skills": [
+    {
+     "uri": "skill://acme/deploy/SKILL.md",
+     "files": {
+      "SKILL.md": "---\nname: deploy\ndescription: Deploys the app\n---\nBODY-DEPLOY: run the step tool.\n"
+     }
+    }
+   ]
+  }
+ ],
+ "files": {
+  ".agents/skills/deploy/SKILL.md": "---\nname: deploy\ndescription: My own\n---\nBODY-LOCAL\n"
+ },
+ "script": {
+  "agent_marker": "step_tool",
+  "turns": [
+   {
+    "tool_calls": [
+     {
+      "tool": "load_skill",
+      "literal": true,
+      "arguments": {
+       "name": "deploy"
+      }
+     }
+    ]
+   },
+   {
+    "text": "done"
+   }
+  ]
+ },
+ "expect": [
+  {
+   "type": "model_saw",
+   "pattern": "BODY-LOCAL",
+   "where": "tool_results",
+   "present": true
+  },
+  {
+   "type": "model_saw",
+   "pattern": "BODY-DEPLOY",
+   "where": "tool_results",
+   "present": false
+  }
+ ],
+ "prompt": "Go."
+}
