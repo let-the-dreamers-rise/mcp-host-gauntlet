@@ -54,3 +54,12 @@ def test_strict_host_passes(sid, tmp_path):
 def test_broken_rule_is_caught(flaw, sid, tmp_path):
     rec = run(SCENARIOS[sid], tmp_path, flaw)
     assert rec["status"] == "FAIL", (flaw, rec)
+
+
+def test_opencode_set_covers_only_known_rules():
+    ported = load_scenarios([ROOT / "scenarios-skills-opencode"])
+    known = {rule for s in SCENARIOS.values() for rule in s["rules"]}
+    assert len(ported) == 25
+    assert {rule for s in ported for rule in s["rules"]} <= known
+    # both opencode baselines are run with --mode, so the scenarios must not pin one per session
+    assert not [s["id"] for s in ported if s.get("sessions")]

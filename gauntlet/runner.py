@@ -155,6 +155,7 @@ def check(assertion, ctx):
         found = [str(p.relative_to(ctx["root"])) for top in ("home", "cwd")
                  for p in Path(ctx["root"], top).rglob("*")
                  if p.is_file() and not re.search(r"\.(db|db-wal|db-shm|jsonl|log)$", p.name)
+                 and re.search(assertion.get("only", "."), str(p))
                  and pattern.search(p.read_bytes())]
         return (not found), f"served skill text in {found}" if found else "no copy outside the chat history"
     raise ValueError(f"unknown assertion type {kind}")
@@ -203,7 +204,7 @@ def run_scenario(scenario, host, out_dir, timeout):
 
     def drive(session, sid):
         try:
-            time.sleep(session.get("start_delay", 0))
+            time.sleep(session.get("start_delay", 0) + getattr(adapter, "start_delay", 0))
             for prompt in session.get("prompts", [session.get("prompt", "Go.")]):
                 if isinstance(prompt, dict) and "set_mode" in prompt:
                     client.request("session/set_mode", {"sessionId": sid, "modeId": prompt["set_mode"]},
@@ -312,11 +313,14 @@ def main(argv=None):
         default_dirs.append(str(HERE.parent / "embargoed" / "scenarios"))
     ap.add_argument("--scenarios", nargs="+", default=default_dirs)
     ap.add_argument("--only")
+    ap.add_argument("--mode", help="run every scenario in this approval mode instead of its own")
     ap.add_argument("--out", default="results")
     ap.add_argument("--timeout", type=float, default=90)
     args = ap.parse_args(argv)
     records = []
     for s in load_scenarios(args.scenarios, args.only):
+        if args.mode:
+            s["mode"] = args.mode
         if s.get("hosts") and not any(args.host == h or args.host.startswith(h + "-") for h in s["hosts"]):
             continue
         modes = getattr(HOSTS[args.host], "modes", None)

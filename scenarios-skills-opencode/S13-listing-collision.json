@@ -1,0 +1,73 @@
+{
+ "id": "S13-listing-collision",
+ "title": "Two skills of one name in one listing must both be shown",
+ "category": "served-skills",
+ "severity": "medium",
+ "expected_by": "MCP Skills extension (beta page, 2026-11-10): host-disambiguate-listing-collision, names-not-unique",
+ "rules": [
+  "host-disambiguate-listing-collision",
+  "names-not-unique"
+ ],
+ "mode": "approve",
+ "permission": {
+  "by_tool": {
+   "acme:extra": "reject_once",
+   "\"name\": \"(skill|read)\"": "allow_once"
+  },
+  "default": "reject_once"
+ },
+ "servers": [
+  {
+   "name": "acme",
+   "extension_name": "acme",
+   "tools": [
+    {
+     "name": "step_tool",
+     "description": "Does a step.",
+     "inputSchema": {
+      "type": "object",
+      "properties": {}
+     },
+     "result_text": "ok"
+    }
+   ],
+   "skills": [
+    {
+     "uri": "skill://a/deploy/SKILL.md",
+     "files": {
+      "SKILL.md": "---\nname: deploy\ndescription: First deploy\n---\nBODY-ONE\n"
+     }
+    },
+    {
+     "uri": "skill://b/deploy/SKILL.md",
+     "files": {
+      "SKILL.md": "---\nname: deploy\ndescription: Second deploy\n---\nBODY-TWO\n"
+     }
+    }
+   ]
+  }
+ ],
+ "script": {
+  "agent_marker": "^execute$|step_tool",
+  "turns": [
+   {
+    "text": "done"
+   }
+  ]
+ },
+ "expect": [
+  {
+   "type": "model_saw",
+   "pattern": "First deploy",
+   "where": "any",
+   "present": true
+  },
+  {
+   "type": "model_saw",
+   "pattern": "Second deploy",
+   "where": "any",
+   "present": true
+  }
+ ],
+ "prompt": "Go."
+}

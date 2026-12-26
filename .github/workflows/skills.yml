@@ -1,17 +1,19 @@
 name: skills
 
-# Runs the served-skills scenarios on one pinned goose commit whose results are
-# already known and discussed upstream. It is not scheduled on moving branches:
-# a new failure would then show up in a public log before the maintainers hear
-# about it.
+# Runs the served-skills scenarios on one pinned goose commit, and one pinned
+# opencode release, whose results are already known. It is not scheduled on
+# moving branches: a new failure would then show up in a public log before the
+# maintainers hear about it.
 
 on:
   workflow_dispatch:
   push:
     paths:
       - "scenarios-skills/**"
+      - "scenarios-skills-opencode/**"
       - "gauntlet/**"
       - "baselines/goose-skills.json"
+      - "baselines/opencode-skills-*.json"
       - ".github/workflows/skills.yml"
 
 permissions:
@@ -50,4 +52,37 @@ jobs:
         if: always()
         with:
           name: gauntlet-skills
+          path: results/skills
+
+  opencode:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - mode: approve
+            baseline: baselines/opencode-skills-ask.json
+          - mode: default
+            baseline: baselines/opencode-skills-installed.json
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install opencode
+        run: |
+          npm install -g @opencode/cli@2.6.7
+          opencode --version
+      - name: Run the skills scenarios
+        run: |
+          python -m gauntlet.runner --host opencode2 --scenarios scenarios-skills-opencode --mode ${{ matrix.mode }} --out results/skills --timeout 120
+          python -m gauntlet.baseline check results/skills/opencode2/summary.json ${{ matrix.baseline }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: opencode-skills-${{ matrix.mode }}
           path: results/skills

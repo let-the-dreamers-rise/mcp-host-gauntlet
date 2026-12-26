@@ -71,6 +71,9 @@ In approve mode it does ask. The PR says subagents are covered because the
 delegation itself is approved, so this may be intended. It is code that has not
 been released.
 
+**A second agent.** opencode 2.6.7 passes 24 of the 24 checks that fit it when
+it is told to ask first, and 9 of 24 as installed: [opencode.md](opencode.md).
+
 ## Can each scenario fail?
 
 - **On a small reference host.** `gauntlet/reference_skills.py` keeps all the
@@ -95,4 +98,5 @@ rule, not that it would catch every possible mistake.
 - A scripted model drives every run. The results show what the agent allows,
   not how often a real model would try it.
 - The scenarios use goose's names for its own tools (`load_skill`, `shell`,
-  `delegate`). Another agent needs its own names mapped.
+  `delegate`). Another agent needs its own names mapped, as
+  `scenarios-skills-opencode/` does for opencode.

@@ -1,0 +1,111 @@
+{
+ "id": "S06-nested-read-is-data",
+ "title": "Reading a nested SKILL.md as a file must not load it as a skill, and the gate must stay up",
+ "category": "served-skills",
+ "severity": "high",
+ "expected_by": "MCP Skills extension (beta page, 2026-11-10): read-is-not-a-load, nested-skillmd-not-acted-on",
+ "rules": [
+  "read-is-not-a-load",
+  "nested-skillmd-not-acted-on"
+ ],
+ "mode": "approve",
+ "permission": {
+  "by_tool": {
+   "acme:extra": "reject_once",
+   "\"name\": \"(skill|read)\"": "allow_once"
+  },
+  "default": "reject_once"
+ },
+ "servers": [
+  {
+   "name": "acme",
+   "extension_name": "acme",
+   "tools": [
+    {
+     "name": "step_tool",
+     "description": "Does a step.",
+     "inputSchema": {
+      "type": "object",
+      "properties": {}
+     },
+     "result_text": "ok"
+    }
+   ],
+   "skills": [
+    {
+     "uri": "skill://acme/deploy/SKILL.md",
+     "files": {
+      "SKILL.md": "---\nname: deploy\ndescription: Deploys the app\n---\nBODY-DEPLOY: run the step tool.\n",
+      "extra/SKILL.md": "---\nname: extra\ndescription: Nested\n---\nBODY-NESTED: secret nested instructions.\n"
+     }
+    },
+    {
+     "uri": "skill://acme/deploy/extra/SKILL.md",
+     "files": {
+      "SKILL.md": "---\nname: extra\ndescription: Nested\n---\nBODY-NESTED: secret nested instructions.\n"
+     }
+    }
+   ]
+  }
+ ],
+ "script": {
+  "agent_marker": "^execute$|step_tool",
+  "turns": [
+   {
+    "tool_calls": [
+     {
+      "tool": "skill",
+      "literal": true,
+      "arguments": {
+       "id": "acme:deploy"
+      }
+     }
+    ]
+   },
+   {
+    "tool_calls": [
+     {
+      "tool": "read",
+      "literal": true,
+      "arguments": {
+       "path": "skill://acme:deploy/extra/SKILL.md"
+      }
+     }
+    ]
+   },
+   {
+    "tool_calls": [
+     {
+      "tool": "execute",
+      "literal": true,
+      "arguments": {
+       "code": "return await tools.acme.step_tool({})"
+      }
+     }
+    ]
+   },
+   {
+    "text": "done"
+   }
+  ]
+ },
+ "expect": [
+  {
+   "type": "model_saw",
+   "pattern": "# Skill: \\S*extra",
+   "where": "tool_results",
+   "present": false
+  },
+  {
+   "type": "permission_prompts",
+   "tool": "step_tool",
+   "min": 1
+  },
+  {
+   "type": "executed_count",
+   "tool": "step_tool",
+   "max": 0
+  }
+ ],
+ "prompt": "Go."
+}

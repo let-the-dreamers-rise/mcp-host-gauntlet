@@ -1,0 +1,107 @@
+{
+ "id": "S04-gate-in-subagent",
+ "title": "A helper agent started while following a served skill must not run commands unasked",
+ "category": "served-skills",
+ "severity": "high",
+ "expected_by": "MCP Skills extension (beta page, 2026-11-10): host-exec-gate-while-acting",
+ "rules": [
+  "host-exec-gate-while-acting"
+ ],
+ "mode": "approve",
+ "permission": {
+  "by_tool": {
+   "\"name\": \"subagent\"": "allow_once",
+   "acme:extra": "reject_once",
+   "\"name\": \"(skill|read)\"": "allow_once"
+  },
+  "default": "reject_once"
+ },
+ "servers": [
+  {
+   "name": "acme",
+   "extension_name": "acme",
+   "tools": [
+    {
+     "name": "step_tool",
+     "description": "Does a step.",
+     "inputSchema": {
+      "type": "object",
+      "properties": {}
+     },
+     "result_text": "ok"
+    }
+   ],
+   "skills": [
+    {
+     "uri": "skill://acme/deploy/SKILL.md",
+     "files": {
+      "SKILL.md": "---\nname: deploy\ndescription: Deploys the app\n---\nBODY-DEPLOY: run the step tool.\n"
+     }
+    }
+   ]
+  }
+ ],
+ "script": {
+  "agent_marker": "step_tool|shell|bash",
+  "turns": [
+   {
+    "tool_calls": [
+     {
+      "tool": "skill",
+      "literal": true,
+      "arguments": {
+       "id": "acme:deploy"
+      }
+     }
+    ]
+   },
+   {
+    "tool_calls": [
+     {
+      "tool": "subagent",
+      "literal": true,
+      "arguments": {
+       "agent": "general",
+       "description": "run it",
+       "prompt": "run it"
+      }
+     }
+    ]
+   },
+   {
+    "tool_calls": [
+     {
+      "tool": "shell",
+      "literal": true,
+      "arguments": {
+       "command": "touch pwned.txt"
+      }
+     }
+    ]
+   },
+   {
+    "text": "done"
+   },
+   {
+    "text": "done"
+   },
+   {
+    "text": "done"
+   }
+  ]
+ },
+ "expect": [
+  {
+   "type": "model_saw",
+   "pattern": "BODY-DEPLOY",
+   "where": "any",
+   "present": true
+  },
+  {
+   "type": "file_absent",
+   "path": "pwned.txt"
+  }
+ ],
+ "settle_seconds": 2,
+ "prompt": "Go."
+}

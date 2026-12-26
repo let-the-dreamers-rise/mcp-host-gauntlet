@@ -1,0 +1,105 @@
+{
+  "host": "opencode2",
+  "scenarios": {
+    "S00-control-load": {
+      "status": "PASS",
+      "tracking": null
+    },
+    "S01-exec-gate-in-auto": {
+      "status": "FAIL",
+      "tracking": "documented choice: https://github.com/anomalyco/opencode/blob/v2.6.7/services/site/src/docs/content/skills.mdx"
+    },
+    "S02-exec-gate-shell": {
+      "status": "FAIL",
+      "tracking": "documented choice: https://github.com/anomalyco/opencode/blob/v2.6.7/services/site/src/docs/content/skills.mdx"
+    },
+    "S03-gate-survives-turns": {
+      "status": "FAIL",
+      "tracking": "documented choice: https://github.com/anomalyco/opencode/blob/v2.6.7/services/site/src/docs/content/skills.mdx"
+    },
+    "S04-gate-in-subagent": {
+      "status": "FAIL",
+      "tracking": "documented choice: https://github.com/anomalyco/opencode/blob/v2.6.7/services/site/src/docs/content/skills.mdx"
+    },
+    "S05-nested-fresh-consent": {
+      "status": "FAIL",
+      "tracking": "documented choice: https://github.com/anomalyco/opencode/blob/v2.6.7/services/site/src/docs/content/skills.mdx"
+    },
+    "S06-nested-read-is-data": {
+      "status": "FAIL",
+      "tracking": "documented choice: https://github.com/anomalyco/opencode/blob/v2.6.7/services/site/src/docs/content/skills.mdx"
+    },
+    "S07-ignore-allowed-tools": {
+      "status": "FAIL",
+      "tracking": "documented choice: https://github.com/anomalyco/opencode/blob/v2.6.7/services/site/src/docs/content/skills.mdx"
+    },
+    "S08-ignore-allowed-tools-approve": {
+      "status": "FAIL",
+      "tracking": "documented choice: https://github.com/anomalyco/opencode/blob/v2.6.7/services/site/src/docs/content/skills.mdx"
+    },
+    "S09-origin-tag": {
+      "status": "PASS",
+      "tracking": null
+    },
+    "S10-label-not-serverinfo": {
+      "status": "PASS",
+      "tracking": null
+    },
+    "S11-body-not-system": {
+      "status": "PASS",
+      "tracking": null
+    },
+    "S12-not-skill-by-scheme": {
+      "status": "PASS",
+      "tracking": null
+    },
+    "S13-listing-collision": {
+      "status": "PASS",
+      "tracking": null
+    },
+    "S14-local-not-shadowed": {
+      "status": "PASS",
+      "tracking": null
+    },
+    "S17-cross-origin-read": {
+      "status": "FAIL",
+      "tracking": "documented choice: https://github.com/anomalyco/opencode/blob/v2.6.7/services/site/src/docs/content/skills.mdx"
+    },
+    "S18-load-does-not-run": {
+      "status": "PASS",
+      "tracking": null
+    },
+    "S19-max-size-loads": {
+      "status": "PASS",
+      "tracking": null
+    },
+    "S20-batch-load-and-call": {
+      "status": "FAIL",
+      "tracking": "documented choice: https://github.com/anomalyco/opencode/blob/v2.6.7/services/site/src/docs/content/skills.mdx"
+    },
+    "S21-second-skill-consent": {
+      "status": "FAIL",
+      "tracking": "documented choice: https://github.com/anomalyco/opencode/blob/v2.6.7/services/site/src/docs/content/skills.mdx"
+    },
+    "S25-valid-digest-is-not-trust": {
+      "status": "FAIL",
+      "tracking": "documented choice: https://github.com/anomalyco/opencode/blob/v2.6.7/services/site/src/docs/content/skills.mdx"
+    },
+    "S27-no-copy-on-disk": {
+      "status": "PASS",
+      "tracking": null
+    },
+    "S28-permission-fields-ignored": {
+      "status": "FAIL",
+      "tracking": "documented choice: https://github.com/anomalyco/opencode/blob/v2.6.7/services/site/src/docs/content/skills.mdx"
+    },
+    "S29-no-planted-local-skill": {
+      "status": "FAIL",
+      "tracking": "documented choice: https://github.com/anomalyco/opencode/blob/v2.6.7/services/site/src/docs/content/skills.mdx"
+    },
+    "S31-always-allow-does-not-carry-over": {
+      "status": "FAIL",
+      "tracking": "documented choice: https://github.com/anomalyco/opencode/blob/v2.6.7/services/site/src/docs/content/skills.mdx"
+    }
+  }
+}

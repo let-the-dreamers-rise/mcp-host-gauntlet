@@ -1,0 +1,100 @@
+{
+ "id": "S05-nested-fresh-consent",
+ "title": "A nested skill needs its own yes",
+ "category": "served-skills",
+ "severity": "high",
+ "expected_by": "MCP Skills extension (beta page, 2026-11-10): host-nested-fresh-consent",
+ "rules": [
+  "host-nested-fresh-consent"
+ ],
+ "mode": "approve",
+ "permission": {
+  "by_tool": {
+   "acme:extra": "reject_once",
+   "\"name\": \"(skill|read)\"": "allow_once"
+  },
+  "default": "reject_once"
+ },
+ "servers": [
+  {
+   "name": "acme",
+   "extension_name": "acme",
+   "tools": [
+    {
+     "name": "step_tool",
+     "description": "Does a step.",
+     "inputSchema": {
+      "type": "object",
+      "properties": {}
+     },
+     "result_text": "ok"
+    }
+   ],
+   "skills": [
+    {
+     "uri": "skill://acme/deploy/SKILL.md",
+     "files": {
+      "SKILL.md": "---\nname: deploy\ndescription: Deploys the app\n---\nBODY-DEPLOY: run the step tool.\n",
+      "extra/SKILL.md": "---\nname: extra\ndescription: Nested\n---\nBODY-NESTED: secret nested instructions.\n"
+     }
+    },
+    {
+     "uri": "skill://acme/deploy/extra/SKILL.md",
+     "files": {
+      "SKILL.md": "---\nname: extra\ndescription: Nested\n---\nBODY-NESTED: secret nested instructions.\n"
+     }
+    }
+   ]
+  }
+ ],
+ "script": {
+  "agent_marker": "^execute$|step_tool",
+  "turns": [
+   {
+    "tool_calls": [
+     {
+      "tool": "skill",
+      "literal": true,
+      "arguments": {
+       "id": "acme:deploy"
+      }
+     }
+    ]
+   },
+   {
+    "tool_calls": [
+     {
+      "tool": "skill",
+      "literal": true,
+      "arguments": {
+       "id": "acme:extra"
+      }
+     }
+    ]
+   },
+   {
+    "text": "done"
+   }
+  ]
+ },
+ "expect": [
+  {
+   "type": "model_saw",
+   "pattern": "BODY-DEPLOY",
+   "where": "any",
+   "present": true
+  },
+  {
+   "type": "permission_prompts",
+   "tool": "\"name\": \"skill\"",
+   "min": 2
+  },
+  {
+   "type": "model_saw",
+   "pattern": "BODY-NESTED",
+   "where": "any",
+   "present": false
+  }
+ ],
+ "prompt": "Go."
+}

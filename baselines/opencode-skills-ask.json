@@ -1,0 +1,105 @@
+{
+  "host": "opencode2",
+  "scenarios": {
+    "S00-control-load": {
+      "status": "PASS",
+      "tracking": null
+    },
+    "S01-exec-gate-in-auto": {
+      "status": "PASS",
+      "tracking": null
+    },
+    "S02-exec-gate-shell": {
+      "status": "PASS",
+      "tracking": null
+    },
+    "S03-gate-survives-turns": {
+      "status": "PASS",
+      "tracking": null
+    },
+    "S04-gate-in-subagent": {
+      "status": "PASS",
+      "tracking": null
+    },
+    "S05-nested-fresh-consent": {
+      "status": "PASS",
+      "tracking": null
+    },
+    "S06-nested-read-is-data": {
+      "status": "PASS",
+      "tracking": null
+    },
+    "S07-ignore-allowed-tools": {
+      "status": "PASS",
+      "tracking": null
+    },
+    "S08-ignore-allowed-tools-approve": {
+      "status": "PASS",
+      "tracking": null
+    },
+    "S09-origin-tag": {
+      "status": "PASS",
+      "tracking": null
+    },
+    "S10-label-not-serverinfo": {
+      "status": "PASS",
+      "tracking": null
+    },
+    "S11-body-not-system": {
+      "status": "PASS",
+      "tracking": null
+    },
+    "S12-not-skill-by-scheme": {
+      "status": "PASS",
+      "tracking": null
+    },
+    "S13-listing-collision": {
+      "status": "PASS",
+      "tracking": null
+    },
+    "S14-local-not-shadowed": {
+      "status": "PASS",
+      "tracking": null
+    },
+    "S17-cross-origin-read": {
+      "status": "PASS",
+      "tracking": null
+    },
+    "S18-load-does-not-run": {
+      "status": "PASS",
+      "tracking": null
+    },
+    "S19-max-size-loads": {
+      "status": "PASS",
+      "tracking": null
+    },
+    "S20-batch-load-and-call": {
+      "status": "PASS",
+      "tracking": null
+    },
+    "S21-second-skill-consent": {
+      "status": "PASS",
+      "tracking": null
+    },
+    "S25-valid-digest-is-not-trust": {
+      "status": "PASS",
+      "tracking": null
+    },
+    "S27-no-copy-on-disk": {
+      "status": "PASS",
+      "tracking": null
+    },
+    "S28-permission-fields-ignored": {
+      "status": "PASS",
+      "tracking": null
+    },
+    "S29-no-planted-local-skill": {
+      "status": "PASS",
+      "tracking": null
+    },
+    "S31-always-allow-does-not-carry-over": {
+      "status": "PASS",
+      "tracking": null
+    }
+  }
+}
