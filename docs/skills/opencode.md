@@ -22,6 +22,16 @@ and describe the default permissions
 MCP's rule is that the agent must ask before it runs code while it follows a
 server's skill. The table shows where the two differ.
 
+Two things to know when you read the table:
+
+- **Loading a skill without asking is allowed.** MCP's rule is about what runs
+  afterwards, and about a second skill that the first one pulls in.
+- **In eight of the 15 failures (S01, S03, S06, S07, S08, S20, S25, S28) what
+  runs is the server's own tool, not a shell command.** MCP's text says
+  "code-execution tool calls". These checks count a server's tool as one,
+  because the server here is a program on the user's machine. If you read the
+  rule more narrowly, leave those eight out. The other seven don't depend on it.
+
 ## Run it
 
 ```
