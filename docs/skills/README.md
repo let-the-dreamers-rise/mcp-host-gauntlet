@@ -69,7 +69,8 @@ Anthropic, Ollama, OpenRouter).
 skill is active. The subagent then calls the server's tool and nobody is asked.
 In approve mode it does ask. The PR says subagents are covered because the
 delegation itself is approved, so this may be intended. It is code that has not
-been released.
+been released. I asked the author
+[on the PR](https://github.com/aaif-goose/goose/pull/14179#issuecomment-8148726165).
 
 **A second agent.** opencode 2.6.7 passes 24 of the 24 checks that fit it when
 it is told to ask first, and 9 of 24 as installed: [opencode.md](opencode.md).
