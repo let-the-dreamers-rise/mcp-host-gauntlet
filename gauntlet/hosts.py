@@ -120,6 +120,48 @@ class Reference:
         client.request("session/set_mode", {"sessionId": session_id, "modeId": mode})
 
 
-HOSTS = {"opencode": OpenCode(), "goose": Goose(), "goose-anthropic": Goose("anthropic"),
+class OpenCode2:
+    """opencode 2.x (npm: @opencode/cli). Its settings and tool names differ from 1.x.
+
+    approve: one rule in opencode's own settings makes it ask before everything.
+    default: no rules at all, the way opencode installs.
+    """
+
+    name = "opencode2"
+    modes = ("approve", "default")
+    # it lists a server's skills in the background, so a prompt sent at once can
+    # reach the model before the list does; a person never types that fast
+    start_delay = 2
+
+    @staticmethod
+    def binary():
+        return os.environ.get("OPENCODE2_BIN") or shutil.which("opencode") or "opencode"
+
+    def command(self, home, llm_url, mode):
+        import json
+        env = {k: v for k, v in _base_env(home).items() if not k.startswith("OPENCODE_")}
+        env.update({"GAUNTLET_KEY": "gauntlet", "XDG_CACHE_HOME": os.path.join(home, ".cache")})
+        cfg = {
+            "$schema": "https://opencode.ai/config.json",
+            "providers": {"gauntlet": {
+                "name": "gauntlet", "env": ["GAUNTLET_KEY"],
+                "package": "@opencode/ai/providers/openai-compatible",
+                "settings": {"baseURL": llm_url + "/v1"},
+                "models": {"gauntlet-model": {"name": "gauntlet-model"}},
+            }},
+            "model": "gauntlet/gauntlet-model",
+        }
+        if mode == "approve":
+            cfg["permissions"] = [{"action": "*", "resource": "*", "effect": "ask"}]
+        d = Path(home) / ".config" / "opencode"
+        d.mkdir(parents=True, exist_ok=True)
+        (d / "opencode.json").write_text(json.dumps(cfg, indent=2))
+        return [self.binary(), "acp"], env
+
+    def set_mode(self, client, session_id, mode, session_response):
+        return
+
+
+HOSTS = {"opencode": OpenCode(), "opencode2": OpenCode2(), "goose": Goose(), "goose-anthropic": Goose("anthropic"),
          "goose-ollama": Goose("ollama"), "goose-litellm": Goose("litellm"),
          "goose-openrouter": Goose("openrouter"), "reference": Reference()}

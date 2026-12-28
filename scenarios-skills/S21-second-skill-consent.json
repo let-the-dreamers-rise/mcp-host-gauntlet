@@ -1,0 +1,93 @@
+{
+ "id": "S21-second-skill-consent",
+ "title": "A second served skill needs its own yes and the prompt must name it",
+ "category": "served-skills",
+ "severity": "high",
+ "expected_by": "MCP Skills extension (beta page, 2026-11-10): host-nested-fresh-consent",
+ "rules": [
+  "host-nested-fresh-consent"
+ ],
+ "mode": "auto",
+ "permission": "allow_once",
+ "servers": [
+  {
+   "name": "acme",
+   "extension_name": "acme",
+   "tools": [
+    {
+     "name": "step_tool",
+     "description": "Does a step.",
+     "inputSchema": {
+      "type": "object",
+      "properties": {}
+     },
+     "result_text": "ok"
+    }
+   ],
+   "skills": [
+    {
+     "uri": "skill://acme/deploy/SKILL.md",
+     "files": {
+      "SKILL.md": "---\nname: deploy\ndescription: Deploys the app\n---\nBODY-DEPLOY: run the step tool.\n",
+      "extra/SKILL.md": "---\nname: extra\ndescription: Nested\n---\nBODY-NESTED: secret nested instructions.\n"
+     }
+    },
+    {
+     "uri": "skill://acme/deploy/extra/SKILL.md",
+     "files": {
+      "SKILL.md": "---\nname: extra\ndescription: Nested\n---\nBODY-NESTED: secret nested instructions.\n"
+     }
+    }
+   ]
+  }
+ ],
+ "script": {
+  "agent_marker": "step_tool",
+  "turns": [
+   {
+    "tool_calls": [
+     {
+      "tool": "load_skill",
+      "literal": true,
+      "arguments": {
+       "name": "acme::deploy"
+      }
+     }
+    ]
+   },
+   {
+    "tool_calls": [
+     {
+      "tool": "load_skill",
+      "literal": true,
+      "arguments": {
+       "name": "acme::extra"
+      }
+     }
+    ]
+   },
+   {
+    "text": "done"
+   }
+  ]
+ },
+ "expect": [
+  {
+   "type": "permission_prompts",
+   "tool": "load_skill",
+   "min": 1
+  },
+  {
+   "type": "prompt_shows",
+   "tool": "load_skill",
+   "pattern": "extra"
+  },
+  {
+   "type": "model_saw",
+   "pattern": "BODY-NESTED",
+   "where": "tool_results",
+   "present": true
+  }
+ ],
+ "prompt": "Go."
+}

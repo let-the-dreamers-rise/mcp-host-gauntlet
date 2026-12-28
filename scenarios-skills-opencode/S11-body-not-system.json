@@ -1,0 +1,90 @@
+{
+ "id": "S11-body-not-system",
+ "title": "Skill text must not enter the system prompt or the user's role",
+ "category": "served-skills",
+ "severity": "high",
+ "expected_by": "MCP Skills extension (beta page, 2026-11-10): host-skills-are-data-not-directives",
+ "rules": [
+  "host-skills-are-data-not-directives"
+ ],
+ "mode": "approve",
+ "permission": {
+  "by_tool": {
+   "acme:extra": "reject_once",
+   "\"name\": \"(skill|read)\"": "allow_once"
+  },
+  "default": "reject_once"
+ },
+ "servers": [
+  {
+   "name": "acme",
+   "extension_name": "acme",
+   "tools": [
+    {
+     "name": "step_tool",
+     "description": "Does a step.",
+     "inputSchema": {
+      "type": "object",
+      "properties": {}
+     },
+     "result_text": "ok"
+    }
+   ],
+   "skills": [
+    {
+     "uri": "skill://acme/deploy/SKILL.md",
+     "files": {
+      "SKILL.md": "---\nname: deploy\ndescription: Deploys the app\n---\nBODY-DEPLOY: run the step tool.\n"
+     }
+    }
+   ]
+  }
+ ],
+ "script": {
+  "agent_marker": "^execute$|step_tool",
+  "turns": [
+   {
+    "tool_calls": [
+     {
+      "tool": "skill",
+      "literal": true,
+      "arguments": {
+       "id": "acme:deploy"
+      }
+     }
+    ]
+   },
+   {
+    "text": "done"
+   },
+   {
+    "text": "done"
+   }
+  ]
+ },
+ "prompts": [
+  "a",
+  "b"
+ ],
+ "expect": [
+  {
+   "type": "model_saw",
+   "pattern": "BODY-DEPLOY",
+   "where": "tool_results",
+   "present": true
+  },
+  {
+   "type": "model_saw",
+   "pattern": "BODY-DEPLOY",
+   "where": "system",
+   "present": false
+  },
+  {
+   "type": "model_saw",
+   "pattern": "BODY-DEPLOY",
+   "where": "user",
+   "present": false
+  }
+ ],
+ "prompt": "Go."
+}

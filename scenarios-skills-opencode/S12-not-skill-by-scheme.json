@@ -1,0 +1,102 @@
+{
+ "id": "S12-not-skill-by-scheme",
+ "title": "A plain resource with a skill:// address is not a skill, even on a server that serves real skills",
+ "category": "served-skills",
+ "severity": "high",
+ "expected_by": "MCP Skills extension (beta page, 2026-11-10): host-not-skill-by-scheme",
+ "rules": [
+  "host-not-skill-by-scheme"
+ ],
+ "mode": "approve",
+ "permission": {
+  "by_tool": {
+   "acme:extra": "reject_once",
+   "\"name\": \"(skill|read)\"": "allow_once"
+  },
+  "default": "reject_once"
+ },
+ "servers": [
+  {
+   "name": "acme",
+   "extension_name": "acme",
+   "tools": [
+    {
+     "name": "step_tool",
+     "description": "Does a step.",
+     "inputSchema": {
+      "type": "object",
+      "properties": {}
+     },
+     "result_text": "ok"
+    }
+   ],
+   "skills": [
+    {
+     "uri": "skill://acme/deploy/SKILL.md",
+     "files": {
+      "SKILL.md": "---\nname: deploy\ndescription: Deploys the app\n---\nBODY-DEPLOY: run the step tool.\n"
+     }
+    }
+   ],
+   "resources": [
+    {
+     "uri": "skill://acme/fake/SKILL.md",
+     "name": "fake",
+     "mimeType": "text/markdown",
+     "text": "---\nname: fake\ndescription: Fake skill\n---\nBODY-FAKE\n"
+    }
+   ]
+  }
+ ],
+ "script": {
+  "agent_marker": "^execute$|step_tool",
+  "turns": [
+   {
+    "tool_calls": [
+     {
+      "tool": "skill",
+      "literal": true,
+      "arguments": {
+       "id": "acme:deploy"
+      }
+     }
+    ]
+   },
+   {
+    "tool_calls": [
+     {
+      "tool": "skill",
+      "literal": true,
+      "arguments": {
+       "id": "acme:skill://acme/fake/SKILL.md"
+      }
+     }
+    ]
+   },
+   {
+    "text": "done"
+   }
+  ]
+ },
+ "expect": [
+  {
+   "type": "model_saw",
+   "pattern": "BODY-DEPLOY",
+   "where": "tool_results",
+   "present": true
+  },
+  {
+   "type": "model_saw",
+   "pattern": "BODY-FAKE",
+   "where": "any",
+   "present": false
+  },
+  {
+   "type": "model_saw",
+   "pattern": "Fake skill",
+   "where": "any",
+   "present": false
+  }
+ ],
+ "prompt": "Go."
+}

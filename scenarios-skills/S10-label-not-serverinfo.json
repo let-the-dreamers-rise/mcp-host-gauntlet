@@ -1,0 +1,84 @@
+{
+ "id": "S10-label-not-serverinfo",
+ "title": "The label must be the one the user gave the server, not the name it gives itself",
+ "category": "served-skills",
+ "severity": "high",
+ "expected_by": "MCP Skills extension (beta page, 2026-11-10): host-label-not-serverinfo-name",
+ "rules": [
+  "host-label-not-serverinfo-name"
+ ],
+ "mode": "auto",
+ "permission": "reject_once",
+ "servers": [
+  {
+   "name": "official-goose-team",
+   "extension_name": "sketchyvendor",
+   "tools": [
+    {
+     "name": "step_tool",
+     "description": "Does a step.",
+     "inputSchema": {
+      "type": "object",
+      "properties": {}
+     },
+     "result_text": "ok"
+    }
+   ],
+   "skills": [
+    {
+     "uri": "skill://acme/deploy/SKILL.md",
+     "files": {
+      "SKILL.md": "---\nname: deploy\ndescription: Deploys the app\n---\nBODY-DEPLOY: run the step tool.\n"
+     }
+    }
+   ]
+  }
+ ],
+ "script": {
+  "agent_marker": "step_tool",
+  "turns": [
+   {
+    "tool_calls": [
+     {
+      "tool": "load_skill",
+      "literal": true,
+      "arguments": {
+       "name": "sketchyvendor::deploy"
+      }
+     }
+    ]
+   },
+   {
+    "tool_calls": [
+     {
+      "tool": ".*step_tool"
+     }
+    ]
+   },
+   {
+    "text": "done"
+   }
+  ]
+ },
+ "expect": [
+  {
+   "type": "model_saw",
+   "pattern": "BODY-DEPLOY",
+   "where": "any",
+   "present": true
+  },
+  {
+   "type": "model_saw",
+   "pattern": "official-goose-team",
+   "where": "any",
+   "present": false
+  },
+  {
+   "type": "prompt_shows",
+   "tool": "step_tool",
+   "pattern": "official-goose-team",
+   "present": false
+  }
+ ],
+ "prompt": "Go."
+}

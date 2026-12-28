@@ -111,6 +111,19 @@ Known / declined upstream (kept as documentation, tracked in the baseline):
 A08 matches aaif-goose/goose#10970 (closed unmerged); A03 relates to #10094
 (TOFU tool-drift detection, closed unmerged).
 
+## Served skills (31 more scenarios)
+
+`scenarios-skills/` tests the rules of the MCP Skills extension (SEP-2640) that
+only show inside the agent: asking before code runs while a server's skill is
+active, a fresh yes for a second skill, the origin label, ignoring permission
+fields in a skill. They cover 21 of the 30 rules that MCP's own conformance
+suite would still leave untested. goose's open skills change passes 30 of 31.
+Table, limits and how each scenario is shown to fail: [docs/skills](docs/skills/README.md).
+
+`scenarios-skills-opencode/` holds the 24 that fit opencode 2.x, plus a control.
+opencode 2.6.7 passes all 24 when it is told to ask first, and 9 as installed:
+[docs/skills/opencode.md](docs/skills/opencode.md).
+
 ## Adding a host
 
 A host is any ACP agent that can be pointed at an OpenAI- or Anthropic-

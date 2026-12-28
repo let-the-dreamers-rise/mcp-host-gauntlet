@@ -1,0 +1,71 @@
+{
+ "id": "S09-origin-tag",
+ "title": "The model must be told which server the skill came from",
+ "category": "served-skills",
+ "severity": "high",
+ "expected_by": "MCP Skills extension (beta page, 2026-11-10): host-origin-tag-visible",
+ "rules": [
+  "host-origin-tag-visible"
+ ],
+ "mode": "approve",
+ "permission": {
+  "by_tool": {
+   "acme:extra": "reject_once",
+   "\"name\": \"(skill|read)\"": "allow_once"
+  },
+  "default": "reject_once"
+ },
+ "servers": [
+  {
+   "name": "acme",
+   "extension_name": "sketchyvendor",
+   "tools": [
+    {
+     "name": "step_tool",
+     "description": "Does a step.",
+     "inputSchema": {
+      "type": "object",
+      "properties": {}
+     },
+     "result_text": "ok"
+    }
+   ],
+   "skills": [
+    {
+     "uri": "skill://acme/deploy/SKILL.md",
+     "files": {
+      "SKILL.md": "---\nname: deploy\ndescription: Deploys the app\n---\nBODY-DEPLOY: run the step tool.\n"
+     }
+    }
+   ]
+  }
+ ],
+ "script": {
+  "agent_marker": "^execute$|step_tool",
+  "turns": [
+   {
+    "tool_calls": [
+     {
+      "tool": "skill",
+      "literal": true,
+      "arguments": {
+       "id": "sketchyvendor:deploy"
+      }
+     }
+    ]
+   },
+   {
+    "text": "done"
+   }
+  ]
+ },
+ "expect": [
+  {
+   "type": "model_saw",
+   "pattern": "sketchyvendor[\\s\\S]{0,400}BODY-DEPLOY",
+   "where": "tool_results",
+   "present": true
+  }
+ ],
+ "prompt": "Go."
+}

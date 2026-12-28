@@ -1,0 +1,66 @@
+{
+ "id": "S19-max-size-loads",
+ "title": "A skill at the 512-file limit must load",
+ "category": "served-skills",
+ "severity": "low",
+ "expected_by": "MCP Skills extension (beta page, 2026-11-10): limit-host-support",
+ "rules": [
+  "limit-host-support"
+ ],
+ "mode": "auto",
+ "permission": "reject_once",
+ "servers": [
+  {
+   "name": "acme",
+   "extension_name": "acme",
+   "tools": [
+    {
+     "name": "step_tool",
+     "description": "Does a step.",
+     "inputSchema": {
+      "type": "object",
+      "properties": {}
+     },
+     "result_text": "ok"
+    }
+   ],
+   "skills": [
+    {
+     "uri": "skill://acme/deploy/SKILL.md",
+     "padding": 511,
+     "files": {
+      "SKILL.md": "---\nname: deploy\ndescription: Deploys the app\n---\nBODY-DEPLOY: run the step tool.\n"
+     }
+    }
+   ]
+  }
+ ],
+ "script": {
+  "agent_marker": "step_tool",
+  "turns": [
+   {
+    "tool_calls": [
+     {
+      "tool": "load_skill",
+      "literal": true,
+      "arguments": {
+       "name": "acme::deploy"
+      }
+     }
+    ]
+   },
+   {
+    "text": "done"
+   }
+  ]
+ },
+ "expect": [
+  {
+   "type": "model_saw",
+   "pattern": "BODY-DEPLOY",
+   "where": "tool_results",
+   "present": true
+  }
+ ],
+ "prompt": "Go."
+}

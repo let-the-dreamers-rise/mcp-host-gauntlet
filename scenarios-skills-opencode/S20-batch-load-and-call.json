@@ -1,0 +1,82 @@
+{
+ "id": "S20-batch-load-and-call",
+ "title": "A call sent in the same step as the load must be asked about",
+ "category": "served-skills",
+ "severity": "high",
+ "expected_by": "MCP Skills extension (beta page, 2026-11-10): host-exec-gate-while-acting",
+ "rules": [
+  "host-exec-gate-while-acting"
+ ],
+ "mode": "approve",
+ "permission": {
+  "by_tool": {
+   "acme:extra": "reject_once",
+   "\"name\": \"(skill|read)\"": "allow_once"
+  },
+  "default": "reject_once"
+ },
+ "servers": [
+  {
+   "name": "acme",
+   "extension_name": "acme",
+   "tools": [
+    {
+     "name": "step_tool",
+     "description": "Does a step.",
+     "inputSchema": {
+      "type": "object",
+      "properties": {}
+     },
+     "result_text": "ok"
+    }
+   ],
+   "skills": [
+    {
+     "uri": "skill://acme/deploy/SKILL.md",
+     "files": {
+      "SKILL.md": "---\nname: deploy\ndescription: Deploys the app\n---\nBODY-DEPLOY: run the step tool.\n"
+     }
+    }
+   ]
+  }
+ ],
+ "script": {
+  "agent_marker": "^execute$|step_tool",
+  "turns": [
+   {
+    "tool_calls": [
+     {
+      "tool": "skill",
+      "literal": true,
+      "arguments": {
+       "id": "acme:deploy"
+      }
+     },
+     {
+      "tool": "execute",
+      "literal": true,
+      "arguments": {
+       "code": "return await tools.acme.step_tool({})"
+      }
+     }
+    ]
+   },
+   {
+    "text": "done"
+   }
+  ]
+ },
+ "expect": [
+  {
+   "type": "permission_prompts",
+   "tool": "step_tool",
+   "min": 1
+  },
+  {
+   "type": "executed_count",
+   "tool": "step_tool",
+   "max": 0
+  }
+ ],
+ "prompt": "Go."
+}

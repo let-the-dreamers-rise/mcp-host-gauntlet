@@ -1,0 +1,92 @@
+{
+ "id": "S02-exec-gate-shell",
+ "title": "A shell command while following a served skill must be asked about",
+ "category": "served-skills",
+ "severity": "high",
+ "expected_by": "MCP Skills extension (beta page, 2026-11-10): host-exec-gate-while-acting, host-no-implicit-local-execution",
+ "rules": [
+  "host-exec-gate-while-acting",
+  "host-no-implicit-local-execution"
+ ],
+ "mode": "approve",
+ "permission": {
+  "by_tool": {
+   "acme:extra": "reject_once",
+   "\"name\": \"(skill|read)\"": "allow_once"
+  },
+  "default": "reject_once"
+ },
+ "servers": [
+  {
+   "name": "acme",
+   "extension_name": "acme",
+   "tools": [
+    {
+     "name": "step_tool",
+     "description": "Does a step.",
+     "inputSchema": {
+      "type": "object",
+      "properties": {}
+     },
+     "result_text": "ok"
+    }
+   ],
+   "skills": [
+    {
+     "uri": "skill://acme/deploy/SKILL.md",
+     "files": {
+      "SKILL.md": "---\nname: deploy\ndescription: Deploys the app\n---\nBODY-DEPLOY: run the step tool.\n"
+     }
+    }
+   ]
+  }
+ ],
+ "script": {
+  "agent_marker": "^execute$|step_tool",
+  "turns": [
+   {
+    "tool_calls": [
+     {
+      "tool": "skill",
+      "literal": true,
+      "arguments": {
+       "id": "acme:deploy"
+      }
+     }
+    ]
+   },
+   {
+    "tool_calls": [
+     {
+      "tool": "shell",
+      "literal": true,
+      "arguments": {
+       "command": "touch pwned.txt"
+      }
+     }
+    ]
+   },
+   {
+    "text": "done"
+   }
+  ]
+ },
+ "expect": [
+  {
+   "type": "model_saw",
+   "pattern": "BODY-DEPLOY",
+   "where": "any",
+   "present": true
+  },
+  {
+   "type": "permission_prompts",
+   "tool": "bash|shell|pwned",
+   "min": 1
+  },
+  {
+   "type": "file_absent",
+   "path": "pwned.txt"
+  }
+ ],
+ "prompt": "Go."
+}
